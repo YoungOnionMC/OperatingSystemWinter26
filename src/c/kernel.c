@@ -2,6 +2,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "stdconv.h"
+#include "pic.h"
+#include "interrupts.h"
 
 /* Check if the compiler thinks you are targeting the wrong operating system. */
 #if defined(__linux__)
@@ -128,14 +130,30 @@ void terminal_writedoubleword(const uint32_t doubleword){
 
 void kernel_main(void) {
     terminal_initialize();
+	PIC_remap(0x20, 0x28);
+	__asm__ volatile ("sti");
 
+	terminal_writedoubleword(get_eip());
+	terminal_writestring("\n");
 
     terminal_writestring("Hello, Onion >:) !\nSecond line stuff\n");
 
-	terminal_writedoubleword(READ_REG(ss));
+	terminal_writedoubleword(get_eip());
 	terminal_writestring("\n");
 	terminal_writedoubleword(READ_REG(ds));
 	terminal_writestring("\n");
 	terminal_writedoubleword(READ_REG(cs));
 	terminal_writestring("\n");
+
+	for(;;) {
+		__asm__ volatile ("hlt");
+
+		size_t row = terminal_row, col = terminal_column;
+		terminal_row = 10;
+		terminal_column = 0;
+		terminal_writestring("ticks: ");
+		terminal_writedoubleword(get_timer_ticks());
+		terminal_row = row;
+		terminal_column = col;
+	}
 }

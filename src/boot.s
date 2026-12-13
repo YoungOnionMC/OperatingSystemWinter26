@@ -139,7 +139,6 @@ _start:
     # Jump to kernel code
     call kernel_main
 
-    cli
     1: hlt
     jmp 1b
 

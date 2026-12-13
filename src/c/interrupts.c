@@ -1,35 +1,34 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-typedef struct {
-	uint16_t    isr_low;      // The lower 16 bits of the ISR's address
-	uint16_t    kernel_cs;    // The GDT segment selector that the CPU will load into CS before calling the ISR
-	uint8_t     reserved;     // Set to zero
-	uint8_t     attributes;   // Type and attributes; see the IDT page
-	uint16_t    isr_high;     // The higher 16 bits of the ISR's address
-} __attribute__((packed)) idt_entry_t;
-
+#include "interrupts.h"
+#include "pic.h"
 
 __attribute__((aligned(0x10))) 
 static idt_entry_t idt[256];
-
-typedef struct {
-	uint16_t	limit;
-	uint32_t	base;
-} __attribute__((packed)) idtr_t;
-
 static idtr_t idtr;
+static volatile uint32_t timer_ticks = 0;
 
-struct interrupt_frame {
-    uint32_t edi, esi, ebp, esp_dummy, ebx, edx, ecx, eax; // pusha
-    uint32_t vector;
-    uint32_t error_code;
-    uint32_t eip, cs, eflags;                              // pushed by CPU
-};
+uint32_t get_timer_ticks() {
+    return timer_ticks;
+}
 
-void exception_handler(struct interrupt_frame *frame);
 void exception_handler(struct interrupt_frame *frame) {
-    __asm__ volatile ("cli; hlt"); // Completely hangs the computer
+    if (frame->vector < 32) {
+        __asm__ volatile ("cli; hlt"); // Completely hangs the computer
+    } else if (frame->vector < 48) {
+        uint8_t irq = frame->vector - 32;
+        if (irq == 7 && !(pic_get_isr() & (1<<7)))
+            return;
+        if (irq == 15 && !(pic_get_isr() & (1<<15))) {
+            outb(PIC1_COMMAND, PIC_EOI);
+            return;
+        }
+        if (irq == 0) {
+            timer_ticks++;
+        }
+        PIC_sendEOI(irq);
+    }
 }
 
 
