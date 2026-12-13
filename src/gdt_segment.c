@@ -48,7 +48,6 @@
  
 void create_descriptor(uint32_t base, uint32_t limit, uint16_t flag, uint64_t* descriptor)
 {
- 
     // Create the high 32 bit segment
     *descriptor  =  limit       & 0x000F0000;         // set limit bits 19:16
     *descriptor |= (flag <<  8) & 0x00F0FF00;         // set type, p, dpl, s, g, d/b, l and avl fields
@@ -69,5 +68,4 @@ void setup_table(uint64_t* gdtr) {
     create_descriptor(0, 0x000FFFFF, (GDT_DATA_PL0), gdtr + 16);
     create_descriptor(0, 0x000FFFFF, (GDT_CODE_PL3), gdtr + 24);
     create_descriptor(0, 0x000FFFFF, (GDT_DATA_PL3), gdtr + 32);
-
 }
