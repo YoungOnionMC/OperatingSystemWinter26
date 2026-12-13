@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "interrupts.h"
 #include "pic.h"
@@ -26,6 +27,9 @@ void exception_handler(struct interrupt_frame *frame) {
         }
         if (irq == 0) {
             timer_ticks++;
+        }
+        if (irq == 1) {
+            char scancode = inb(0x60);
         }
         PIC_sendEOI(irq);
     }
