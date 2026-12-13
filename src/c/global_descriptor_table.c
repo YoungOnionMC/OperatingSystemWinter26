@@ -1,7 +1,7 @@
 // Used for creating GDT segment descriptors in 64-bit integer form.
 
 #include <stdint.h>
- 
+
 // Each define here is for a specific flag in the descriptor.
 // Refer to the intel documentation for a description of what each one does.
 #define SEG_DESCTYPE(x)  ((x) << 0x04) // Descriptor type (0 for system, 1 for code/data)
@@ -11,7 +11,7 @@
 #define SEG_SIZE(x)      ((x) << 0x0E) // Size (0 for 16-bit, 1 for 32)
 #define SEG_GRAN(x)      ((x) << 0x0F) // Granularity (0 for 1B - 1MB, 1 for 4KB - 4GB)
 #define SEG_PRIV(x)     (((x) &  0x03) << 0x05)   // Set privilege level (0 - 3)
- 
+
 #define SEG_DATA_RD        0x00 // Read-Only
 #define SEG_DATA_RDA       0x01 // Read-Only, accessed
 #define SEG_DATA_RDWR      0x02 // Read/Write
@@ -61,7 +61,7 @@ void create_descriptor(uint32_t base, uint32_t limit, uint16_t flag, uint64_t* d
     *descriptor |= limit  & 0x0000FFFF;               // set limit bits 15:0
 }
 
-void setup_table(uint64_t* gdtr) {
+void gdt_init(uint64_t* gdtr) {
     create_descriptor(0, 0,          0,              gdtr + 0);
     create_descriptor(0, 0x000FFFFF, (GDT_CODE_PL0), gdtr + 1);
     create_descriptor(0, 0x000FFFFF, (GDT_DATA_PL0), gdtr + 2);

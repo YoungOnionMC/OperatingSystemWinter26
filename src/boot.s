@@ -124,16 +124,16 @@ _start:
     # Setup GDT Register
     push offset GDT_start
     push 1024
-    call setGdt
+    call setupGDT
 
     # Initialize GDT
     push offset GDT_start
-    call setup_table
+    call gdt_init
 
     # Reload Segment Registers
     call reloadSegments
 
-    # Setup interrupt table
+    # Setup IDT
     call idt_init
 
     # Jump to kernel code
@@ -144,7 +144,7 @@ _start:
 
 # Functions
 
-setGdt:
+setupGDT:
    mov   AX, [ESP + 4]
    mov   [gdtr], AX
    mov   EAX, [ESP + 8]

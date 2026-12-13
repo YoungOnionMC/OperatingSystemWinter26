@@ -133,15 +133,19 @@ void kernel_main(void) {
 	PIC_remap(0x20, 0x28);
 	__asm__ volatile ("sti");
 
+	terminal_writestring("EIP: ");
 	terminal_writedoubleword(get_eip());
 	terminal_writestring("\n");
 
     terminal_writestring("Hello, Onion >:) !\nSecond line stuff\n");
 
+	terminal_writestring("EIP: ");
 	terminal_writedoubleword(get_eip());
 	terminal_writestring("\n");
+	terminal_writestring("SS: ");
 	terminal_writedoubleword(READ_REG(ds));
 	terminal_writestring("\n");
+	terminal_writestring("CS: ");
 	terminal_writedoubleword(READ_REG(cs));
 	terminal_writestring("\n");
 
