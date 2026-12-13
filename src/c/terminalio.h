@@ -47,6 +47,8 @@ void terminal_setcol(size_t col);
 size_t terminal_getrow();
 size_t terminal_getcol();
 uint8_t termianl_getcolor();
+void hide_cursor();
+void show_cursor(uint8_t start_scanline, uint8_t end_scanline);
 
 void terminal_putentryat(char c, uint8_t color, size_t x, size_t y);
 void terminal_putchar(char c);
