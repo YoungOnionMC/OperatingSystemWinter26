@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "stdconv.h"
 
 /* Check if the compiler thinks you are targeting the wrong operating system. */
 #if defined(__linux__)
@@ -12,6 +13,16 @@
 #error "This tutorial needs to be compiled with a ix86-elf compiler"
 #endif
 
+#define READ_REG(reg) ({                                  \
+	uint32_t _v;                                          \
+	__asm__ volatile ("mov %0, " #reg : "=r"(_v));        \
+	_v; })
+
+uint32_t get_eip(){
+	uint32_t eip;
+	__asm__ volatile ("call 1f\n1:\tpop %0" : "=r"(eip));
+	return eip;
+}
 /* Hardware text mode color constants. */
 enum vga_color {
 	VGA_COLOR_BLACK = 0,
@@ -107,9 +118,24 @@ void terminal_writestring(const char* data) {
 	terminal_write(data, strlen(data));
 }
 
+void terminal_writedoubleword(const uint32_t doubleword){
+	char chars[9];
+	stdconv_doublewordtostring(doubleword, chars);
+	terminal_writestring(chars);
+}
+
+
+
 void kernel_main(void) {
     terminal_initialize();
 
-    terminal_writestring("Hello, Onion >:) !\nSecond line stuff");
 
+    terminal_writestring("Hello, Onion >:) !\nSecond line stuff\n");
+
+	terminal_writedoubleword(READ_REG(ss));
+	terminal_writestring("\n");
+	terminal_writedoubleword(READ_REG(ds));
+	terminal_writestring("\n");
+	terminal_writedoubleword(READ_REG(cs));
+	terminal_writestring("\n");
 }

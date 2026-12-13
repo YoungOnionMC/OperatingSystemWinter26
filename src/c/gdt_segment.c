@@ -1,6 +1,5 @@
 // Used for creating GDT segment descriptors in 64-bit integer form.
- 
-#include <stdio.h>
+
 #include <stdint.h>
  
 // Each define here is for a specific flag in the descriptor.
@@ -63,9 +62,9 @@ void create_descriptor(uint32_t base, uint32_t limit, uint16_t flag, uint64_t* d
 }
 
 void setup_table(uint64_t* gdtr) {
-    create_descriptor(0, 0, 0, gdtr);
-    create_descriptor(0, 0x000FFFFF, (GDT_CODE_PL0), gdtr + 8);
-    create_descriptor(0, 0x000FFFFF, (GDT_DATA_PL0), gdtr + 16);
-    create_descriptor(0, 0x000FFFFF, (GDT_CODE_PL3), gdtr + 24);
-    create_descriptor(0, 0x000FFFFF, (GDT_DATA_PL3), gdtr + 32);
+    create_descriptor(0, 0,          0,              gdtr + 0);
+    create_descriptor(0, 0x000FFFFF, (GDT_CODE_PL0), gdtr + 1);
+    create_descriptor(0, 0x000FFFFF, (GDT_DATA_PL0), gdtr + 2);
+    create_descriptor(0, 0x000FFFFF, (GDT_CODE_PL3), gdtr + 3);
+    create_descriptor(0, 0x000FFFFF, (GDT_DATA_PL3), gdtr + 4);
 }
