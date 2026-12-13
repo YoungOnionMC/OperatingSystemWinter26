@@ -5,6 +5,7 @@
 #include "interrupts.h"
 #include "pic.h"
 #include "io.h"
+#include "ps2.h"
 
 __attribute__((aligned(0x10))) 
 static idt_entry_t idt[256];
@@ -30,8 +31,8 @@ void exception_handler(struct interrupt_frame *frame) {
             timer_ticks++;
         }
         if (irq == 1) {
-            char scancode = inb(0x60);
-
+            uint8_t scancode = inb(0x60);
+            ps2_send_scancode(scancode);
         }
         PIC_sendEOI(irq);
     }

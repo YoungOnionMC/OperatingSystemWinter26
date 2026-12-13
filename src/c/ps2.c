@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include "io.h"
 #include "ps2.h"
+#include "terminalio.h"
 
 #define PS2_DATA    0x60
 #define PS2_STATUS  0x64
@@ -44,4 +45,11 @@ int kbd_send(uint8_t cmd) {
         if (r != 0xFE) return -1;    // not a resend request: error
     }
     return -1;
+}
+
+void ps2_send_scancode(uint8_t scancode){
+    char character = ps2_set2_to_ascii[scancode];
+    if(character){
+        terminal_putchar(character);
+    }
 }
