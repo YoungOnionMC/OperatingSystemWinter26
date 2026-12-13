@@ -12,13 +12,7 @@ static void ps2_wait_read(void)  { while (!(inb(PS2_STATUS) & 0x01)); }
 
 
 void ps2_setup(){
-    // Set scan code set to set 2
-    kbd_send(0xF0);
-    kbd_send(0x2);
-
-    // Light up caps LED
-    kbd_send(0xED);
-    kbd_send(0x4);
+    // For future initialization
 }
 
 void ps2_controller_cmd(uint8_t cmd) {
@@ -48,7 +42,19 @@ int kbd_send(uint8_t cmd) {
 }
 
 void ps2_send_scancode(uint8_t scancode){
-    char character = ps2_set2_to_ascii[scancode];
+    static int extended = 0;
+
+    if (scancode == 0xE0) {          // prefix for extended keys (arrows, right ctrl, ...)
+        extended = 1;
+        return;
+    }
+    if (extended) {                  // not handled yet; don't let arrows print as keypad digits
+        extended = 0;
+        return;
+    }
+    if (scancode & 0x80) return;     // key release (break code = make code | 0x80)
+
+    char character = ps2_set1_to_ascii[scancode];
     if(character){
         terminal_putchar(character);
     }
