@@ -1,7 +1,7 @@
-#include <stdint.h>
-#include <stddef.h>
 #ifndef TERMINALIO_H
 #define TERMINALIO_H
+#include <stdint.h>
+#include <stddef.h>
 
 /* Hardware text mode color constants. */
 enum vga_color {

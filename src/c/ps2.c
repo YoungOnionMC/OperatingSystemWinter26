@@ -1,0 +1,47 @@
+#include <stdint.h>
+#include "io.h"
+#include "ps2.h"
+
+#define PS2_DATA    0x60
+#define PS2_STATUS  0x64
+#define PS2_COMMAND 0x64
+
+static void ps2_wait_write(void) { while (inb(PS2_STATUS) & 0x02); }
+static void ps2_wait_read(void)  { while (!(inb(PS2_STATUS) & 0x01)); }
+
+
+void ps2_setup(){
+    // Set scan code set to set 2
+    kbd_send(0xF0);
+    kbd_send(0x2);
+
+    // Light up caps LED
+    kbd_send(0xED);
+    kbd_send(0x4);
+}
+
+void ps2_controller_cmd(uint8_t cmd) {
+    ps2_wait_write();
+    outb(PS2_COMMAND, cmd);
+}
+
+// Send a byte to the keyboard (or a data byte following a controller command)
+void ps2_write(uint8_t byte) {
+    ps2_wait_write();
+    outb(PS2_DATA, byte);
+}
+
+uint8_t ps2_read(void) {
+    ps2_wait_read();
+    return inb(PS2_DATA);
+}
+
+int kbd_send(uint8_t cmd) {
+    for (int i = 0; i < 3; i++) {
+        ps2_write(cmd);
+        uint8_t r = ps2_read();
+        if (r == 0xFA) return 0;     // ACK
+        if (r != 0xFE) return -1;    // not a resend request: error
+    }
+    return -1;
+}

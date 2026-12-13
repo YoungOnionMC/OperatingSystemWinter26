@@ -1,10 +1,10 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include "stdconv.h"
 #include "pic.h"
 #include "interrupts.h"
 #include "terminalio.h"
+#include "ps2.h"
 
 #define READ_REG(reg) ({                                  \
 	uint32_t _v;                                          \
@@ -23,6 +23,7 @@ uint32_t get_eip(){
 void kernel_main(void) {
     terminal_initialize();
 	PIC_remap(0x20, 0x28);
+	ps2_setup();
 	__asm__ volatile ("sti");
 
 	terminal_writestring("EIP: ");

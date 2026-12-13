@@ -33,25 +33,6 @@
 
 #define PIC_EOI		0x20		/* End-of-interrupt command code */
 
-
-static inline void outb(uint16_t port, uint8_t val) {
-    /* There's an outb %al, $imm8 encoding, for compile-time constant port numbers that fit in 8b. (N constraint).
-     * Wider immediate constants would be truncated at assemble-time (e.g. "i" constraint).
-     * The  outb  %al, %dx  encoding is the only option for all other cases.
-     * %1 expands to %dx because  port  is a uint16_t.  %w1 could be used if we had the port number a wider C type */
-    __asm__ volatile ( "out %w1, %b0" : : "a"(val), "Nd"(port) : "memory");
-}
-
-static inline uint8_t inb(uint16_t port) {
-    uint8_t ret;
-    __asm__ volatile ( "in %b0, %w1" : "=a"(ret) : "Nd"(port) : "memory");
-    return ret;
-}
-
-static inline void io_wait(void) {
-    outb(0x80, 0);
-}
-
 uint16_t pic_get_irr(void);
 uint16_t pic_get_isr(void);
 void IRQ_set_mask(uint8_t IRQline);
