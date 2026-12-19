@@ -7,6 +7,8 @@
 #include "ps2.h"
 #include "kernel.h"
 
+extern void* isr_stub_table[];
+
 uint32_t get_eip(){
 	uint32_t eip;
 	__asm__ volatile ("call 1f\n1:\tpop %0" : "=r"(eip));
@@ -36,6 +38,15 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 	terminal_writestring("MBI->reserved: ");
 	terminal_writedoubleword(mbi->reserved);
 	terminal_writestring("\n");
+
+	 __asm__ volatile (
+      "pushfd\n\t"
+      "push cs\n\t"
+      "push offset 1f\n\t"    // eip
+      "push 0x2\n\t"          // error code, pushed last like the CPU does
+      "jmp %0\n"
+      "1:"
+      : : "r"(isr_stub_table[14]) : "memory");
 
 	terminal_writestring("EIP: ");
 	terminal_writedoubleword(get_eip());

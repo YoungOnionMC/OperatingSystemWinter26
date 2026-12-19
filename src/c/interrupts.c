@@ -22,11 +22,11 @@ void exception_handler(struct interrupt_frame *frame) {
     if (frame->vector < 32) {
         if(frame->vector == 14){ // PAGE FAULT
             terminal_writestring("Page fault\nCR2: ");
-            terminal_writedoubleword(READ_REG("cr2"));
+            terminal_writedoubleword(READ_REG(cr2));
             terminal_writestring("\nError code: ");
             terminal_writedoubleword(frame->error_code);
             terminal_writestring("\nEIP: ");
-            terminal_writedoubleword(READ_REG("eip"));
+            terminal_writedoubleword(frame->eip);
         }
         __asm__ volatile ("cli; hlt"); // Completely hangs the computer
     } else if (frame->vector < 48) {
