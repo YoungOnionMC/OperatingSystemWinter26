@@ -17,14 +17,29 @@ uint32_t get_eip(){
 	return eip;
 }
 
+struct multiboot_tag {
+    uint32_t type;
+    uint32_t size;
+};
 
+struct multiboot_info {
+    uint32_t total_size;
+    uint32_t reserved;
+    struct multiboot_tag tags[0];
+};
 
-
-void kernel_main(void) {
+void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
     terminal_initialize();
 	PIC_remap(0x20, 0x28);
 	ps2_setup();
 	__asm__ volatile ("sti");
+
+	terminal_writestring("MBI->total_size: ");
+	terminal_writedoubleword(mbi->total_size);
+	terminal_writestring("\n");
+	terminal_writestring("MBI->reserved: ");
+	terminal_writedoubleword(mbi->reserved);
+	terminal_writestring("\n");
 
 	terminal_writestring("EIP: ");
 	terminal_writedoubleword(get_eip());

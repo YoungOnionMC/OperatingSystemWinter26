@@ -1,15 +1,24 @@
 .intel_syntax noprefix
-.set ALIGN, 1<<0
-.set MEMINFO, 1<<1
-.set FLAGS, ALIGN | MEMINFO
-.set MAGIC, 0x1BADB002
-.set CHECKSUM, -(MAGIC + FLAGS)
+# from multiboot2.h
+.set MAGIC, 0xE85250D6
+.set MULTIBOOT_ARCHITECTURE_I386, 0x00000000 # I386
+.set MULTIBOOT_HEADER_TAG_FRAMEBUFFER, 5
+.set MULTIBOOT_HEADER_TAG_END, 0
+.set MULTIBOOT_HEADER_TAG_OPTIONAL, 1
 
 .section .multiboot
-.align 4
+.align 8
+multiboot_header:
 .long MAGIC
-.long FLAGS
-.long CHECKSUM
+.long MULTIBOOT_ARCHITECTURE_I386  
+.long multiboot_header_end - multiboot_header
+.long -(MULTIBOOT_ARCHITECTURE_I386 + (multiboot_header_end - multiboot_header) + MAGIC)
+
+.align 8
+        .short MULTIBOOT_HEADER_TAG_END
+        .short 0
+        .long 8
+multiboot_header_end:
 
 .section .bss
 .align 16
@@ -118,17 +127,23 @@ isr_no_err_stub 31
 
 # Kernel initialization code
 _start:
-
     mov esp, offset stack_top
+
+    # Save grub returned values
+    push ebx # multiboot info pointer
+    push eax # magic
 
     # Setup GDT Register
     push offset GDT_start
     push 1024
     call setupGDT
+    pop eax
+    pop eax
 
     # Initialize GDT
     push offset GDT_start
     call gdt_init
+    pop eax
 
     # Reload Segment Registers
     call reloadSegments
@@ -148,7 +163,6 @@ setupGDT:
    mov   AX, [ESP + 4]
    mov   [gdtr], AX
    mov   EAX, [ESP + 8]
-   add   EAX, [ESP + 12]
    mov   [gdtr + 2], EAX
    lgdt  [gdtr]
    ret
