@@ -3,9 +3,11 @@
 #include <stddef.h>
 
 #include "interrupts.h"
+#include "terminalio.h"
 #include "pic.h"
 #include "io.h"
 #include "ps2.h"
+#include "kernel.h"
 
 __attribute__((aligned(0x10))) 
 static idt_entry_t idt[256];
@@ -18,6 +20,14 @@ uint32_t get_timer_ticks() {
 
 void exception_handler(struct interrupt_frame *frame) {
     if (frame->vector < 32) {
+        if(frame->vector == 14){ // PAGE FAULT
+            terminal_writestring("Page fault\nCR2: ");
+            terminal_writedoubleword(READ_REG("cr2"));
+            terminal_writestring("\nError code: ");
+            terminal_writedoubleword(frame->error_code);
+            terminal_writestring("\nEIP: ");
+            terminal_writedoubleword(READ_REG("eip"));
+        }
         __asm__ volatile ("cli; hlt"); // Completely hangs the computer
     } else if (frame->vector < 48) {
         uint8_t irq = frame->vector - 32;

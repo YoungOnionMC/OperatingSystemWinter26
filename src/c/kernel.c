@@ -5,11 +5,7 @@
 #include "interrupts.h"
 #include "terminalio.h"
 #include "ps2.h"
-
-#define READ_REG(reg) ({                                  \
-	uint32_t _v;                                          \
-	__asm__ volatile ("mov %0, " #reg : "=r"(_v));        \
-	_v; })
+#include "kernel.h"
 
 uint32_t get_eip(){
 	uint32_t eip;
