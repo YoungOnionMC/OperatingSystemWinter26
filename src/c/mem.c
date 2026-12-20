@@ -28,7 +28,7 @@ struct mem_header* iterate_list(uint32_t size);
 struct mem_header* create_new_struct(uint32_t size);
 
 void* malloc(uint32_t size){
-    // TODO: allow malloc for size>PAGE_SIZE
+    // TODO: allow malloc for size>PAGE_SIZE-32
 
     // iterate through all our structs until we find one with enough size
     // if we don't find one with enough size, put a new struct at the end and then defragment
@@ -42,18 +42,18 @@ void* malloc(uint32_t size){
 
     struct mem_header* new_header = (struct mem_header*) ((char*) free_header + size);
     
-    // TODO don't garble free_header when size < sizeof(mem_header)
-    if(free_header->previous != NULL)
-        free_header->previous->next = new_header;
+    struct mem_header old = *free_header;
+    if(old.previous != NULL)
+        old.previous->next = new_header;
     else
         first_free = new_header;
-    if(free_header->next != NULL)
-        free_header->next->previous = new_header;
+    if(old.next != NULL)
+        old.next->previous = new_header;
     else
         last_free = new_header;
-    new_header->size = free_header->size - size;  
-    new_header->previous = free_header->previous;
-    new_header->next = free_header->next;
+    new_header->size = old.size - size;  
+    new_header->previous = old.previous;
+    new_header->next = old.next;
     new_header->TAG[0] = 'F';
     new_header->TAG[1] = 'R';
     new_header->TAG[2] = 'E';
