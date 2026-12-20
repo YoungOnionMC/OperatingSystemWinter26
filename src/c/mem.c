@@ -40,14 +40,25 @@ void* malloc(uint32_t size){
         }
     }
 
-    struct mem_header* new_header = free_header + size;
+    struct mem_header* new_header = (struct mem_header*) ((char*) free_header + size);
     
     // TODO don't garble free_header when size < sizeof(mem_header)
     if(free_header->previous != NULL)
         free_header->previous->next = new_header;
+    else
+        first_free = new_header;
     if(free_header->next != NULL)
         free_header->next->previous = new_header;
-    new_header->size = free_header->size - size;
+    else
+        last_free = new_header;
+    new_header->size = free_header->size - size;  
+    new_header->previous = free_header->previous;
+    new_header->next = free_header->next;
+    new_header->TAG[0] = 'F';
+    new_header->TAG[1] = 'R';
+    new_header->TAG[2] = 'E';
+    new_header->TAG[3] = 'E';
+
 
 
     return (void*) free_header;
@@ -82,6 +93,7 @@ struct mem_header* create_new_struct(uint32_t size){
     new_struct_loc->TAG[1] = 'R';
     new_struct_loc->TAG[2] = 'E';
     new_struct_loc->TAG[3] = 'E';
+    new_struct_loc->size = FRAME_SIZE;
 
     last_free = new_struct_loc;
     return new_struct_loc;

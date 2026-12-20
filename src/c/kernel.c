@@ -29,15 +29,20 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 
 	char* my_string = malloc(0x20);
     char* my_string2 = malloc(0x20);
-    my_string[0] = 'H';
-    my_string[1] = 'e';
-    my_string[2] = 'l';
-    my_string[3] = 'l';
-    my_string[4] = 'o';
-    my_string[5] = '\n';
+    my_string[0] = 0xAA;
+    my_string[1] = 0xBB;
+    my_string[2] = 0xCC;
+    my_string[3] = 0xDD;
+    my_string[4] = 0xEE;
+    my_string[5] = 0xFF;
 	my_string[6] = 0;
-    my_string2[0] = '!';
-    my_string2[1] = 0;
+    my_string2[0] = 0xFF;
+    my_string2[1] = 0xEE;
+    my_string2[2] = 0xDD;
+    my_string2[3] = 0xCC;
+    my_string2[4] = 0xBB;
+    my_string2[5] = 0xAA;
+    my_string2[6] = 0;
     terminal_writestring(my_string);
     terminal_writestring("\naddr of mystring: ");
     terminal_writedoubleword((int)my_string);
