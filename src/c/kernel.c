@@ -8,6 +8,7 @@
 #include "kernel.h"
 #include "multiboot.h"
 #include "pmm.h"
+#include "paging.h"
 
 uint32_t get_eip(){
 	uint32_t eip;
@@ -22,7 +23,9 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 	PIC_remap(0x20, 0x28);
 	ps2_setup();
 	pmm_init(mbi);
+	paging_init();
 
+	
 	terminal_writestring("Kernel end: ");
 	terminal_writedoubleword((int)kernel_end);
 	terminal_writestring("\n");
