@@ -125,3 +125,9 @@ void terminal_writedoubleword(const uint32_t doubleword){
 	stdconv_doublewordtostring(doubleword, chars);
 	terminal_writestring(chars);
 }
+
+void terminal_dumphex(void* data, uint32_t size){
+	for(uint32_t i=0; i<size; i+=4){
+		terminal_writedoubleword(((uint32_t*)data)[i/4]);
+	}
+}

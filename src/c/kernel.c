@@ -25,7 +25,28 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 	ps2_setup();
 	pmm_init(mbi);
 	paging_init();
-	
+
+
+	char* my_string = malloc(0x20);
+    char* my_string2 = malloc(0x20);
+    my_string[0] = 'H';
+    my_string[1] = 'e';
+    my_string[2] = 'l';
+    my_string[3] = 'l';
+    my_string[4] = 'o';
+    my_string[5] = '\n';
+	my_string[6] = 0;
+    my_string2[0] = '!';
+    my_string2[1] = 0;
+    terminal_writestring(my_string);
+    terminal_writestring("\naddr of mystring: ");
+    terminal_writedoubleword((int)my_string);
+    terminal_writestring("\naddr of mystring2: ");
+    terminal_writedoubleword((int)my_string2);
+    terminal_writestring("\n");
+	terminal_dumphex(my_string, 0x60);
+	terminal_writestring("\n");
+
 	terminal_writestring("Kernel end: ");
 	terminal_writedoubleword((int)kernel_end);
 	terminal_writestring("\n");

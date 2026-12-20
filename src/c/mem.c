@@ -4,20 +4,87 @@
 
 #define start_addr 0x0000F000
 
-int freebase = start_addr; // first free byte
-int freetop = start_addr-1; // last byte of last free frame
+// INVARIANTS:
+// 1. there are never any 2 structs directly next to eachother
+// 2. any memory allocated from the page table is either pointed at by a mem_header or in use
+// 3. there is never a mem_header that is outside of the linked list
 
+
+void* freebase = (void*) start_addr; // first free byte
+void* pagetop  = (void*) start_addr-1; // last byte of last free frame
+
+struct mem_header {
+    char TAG[4];
+    struct mem_header* previous;
+    struct mem_header* next;
+    uint32_t size;
+};
+
+struct mem_header* first_free = NULL;
+struct mem_header* last_free = NULL;
+
+
+struct mem_header* iterate_list(uint32_t size);
+struct mem_header* create_new_struct(uint32_t size);
 
 void* malloc(uint32_t size){
-    if (freebase + size > freetop) {
-        // this allocates from freetop+1 to freetop+FRAME_SIZE
-        int err = map_page(freetop+1, pmm_alloc_frame(), PAGE_WRITABLE);
-        if(err != 1) return 0;
-        freetop = freetop + FRAME_SIZE;
+    // TODO: allow malloc for size>PAGE_SIZE
+
+    // iterate through all our structs until we find one with enough size
+    // if we don't find one with enough size, put a new struct at the end and then defragment
+    struct mem_header* free_header = iterate_list(size);
+    if(free_header == NULL){
+        free_header = create_new_struct(size);
+        if(first_free == NULL){
+            first_free = free_header;
+        }
     }
-    int new_addr = freebase;
-    freebase += size;
-    return (void*) new_addr;
+
+    struct mem_header* new_header = free_header + size;
+    
+    // TODO don't garble free_header when size < sizeof(mem_header)
+    if(free_header->previous != NULL)
+        free_header->previous->next = new_header;
+    if(free_header->next != NULL)
+        free_header->next->previous = new_header;
+    new_header->size = free_header->size - size;
+
+
+    return (void*) free_header;
+}
+
+struct mem_header* iterate_list(uint32_t size){
+    struct mem_header* current = first_free;
+    while (current != NULL) {
+        if (current->size >= size){
+            return current;
+        }
+        current = current->next;
+    }
+    return NULL;
+}
+
+struct mem_header* create_new_struct(uint32_t size){
+    // this allocates from pagetop+1 to pagetop+FRAME_SIZE
+    uint32_t err = map_page((uint32_t) pagetop+1, pmm_alloc_frame(), PAGE_WRITABLE);
+    
+    //if(err != 1) return 0;
+    // First byte of the new page
+    struct mem_header* new_struct_loc = pagetop+1; 
+    pagetop = pagetop + FRAME_SIZE;
+    
+    // create a new struct and put it at old_pagetop
+    new_struct_loc->next = NULL;
+    new_struct_loc->previous = last_free;
+    if(last_free != NULL)
+        last_free->next = new_struct_loc;
+    new_struct_loc->TAG[0] = 'F';
+    new_struct_loc->TAG[1] = 'R';
+    new_struct_loc->TAG[2] = 'E';
+    new_struct_loc->TAG[3] = 'E';
+
+    last_free = new_struct_loc;
+    return new_struct_loc;
 }
 
 void free(void* addr) {

@@ -55,5 +55,5 @@ void terminal_putchar(char c);
 void terminal_write(const char* data, size_t size);
 void terminal_writestring(const char* data);
 void terminal_writedoubleword(const uint32_t doubleword);
-
+void terminal_dumphex(void* data, uint32_t size);
 #endif
