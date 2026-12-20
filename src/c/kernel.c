@@ -27,8 +27,8 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 	paging_init();
 
 
-	char* my_string = malloc(0x20);
-    char* my_string2 = malloc(0x20);
+	char* my_string = malloc(7);
+    char* my_string2 = malloc(7);
     my_string[0] = 0xAA;
     my_string[1] = 0xBB;
     my_string[2] = 0xCC;
@@ -45,22 +45,22 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
     my_string2[6] = 0;
     terminal_writestring(my_string);
     terminal_writestring("\naddr of mystring: ");
-    terminal_writedoubleword((int)my_string);
+    terminal_writehexdoubleword((int)my_string);
     terminal_writestring("\naddr of mystring2: ");
-    terminal_writedoubleword((int)my_string2);
+    terminal_writehexdoubleword((int)my_string2);
     terminal_writestring("\n");
 	terminal_dumphex(my_string, 0x60);
 	terminal_writestring("\n");
 
 	terminal_writestring("Kernel end: ");
-	terminal_writedoubleword((int)kernel_end);
+	terminal_writehexdoubleword((int)kernel_end);
 	terminal_writestring("\n");
 
 	__asm__ volatile ("sti");
 
 	
 	terminal_writestring("EIP: ");
-	terminal_writedoubleword(get_eip());
+	terminal_writehexdoubleword(get_eip());
 	terminal_writestring("\n");
 
     terminal_writestring("Hello, Onion >:) !\nSecond line stuff\n");
@@ -72,7 +72,7 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 		terminal_setrow(10);
 		terminal_setcol(0);
 		terminal_writestring("ticks: ");
-		terminal_writedoubleword(get_timer_ticks());
+		terminal_writehexdoubleword(get_timer_ticks());
 		terminal_setrow(row);
 		terminal_setcol(col);
 	}

@@ -120,14 +120,20 @@ void terminal_writestring(const char* data) {
 	terminal_write(data, strlen(data));
 }
 
-void terminal_writedoubleword(const uint32_t doubleword){
+void terminal_writehexbyte(const uint8_t byte){
+	char chars[3];
+	stdconv_bytetostring(byte, chars);
+	terminal_writestring(chars);
+}
+
+void terminal_writehexdoubleword(const uint32_t doubleword){
 	char chars[9];
 	stdconv_doublewordtostring(doubleword, chars);
 	terminal_writestring(chars);
 }
 
 void terminal_dumphex(void* data, uint32_t size){
-	for(uint32_t i=0; i<size; i+=4){
-		terminal_writedoubleword(((uint32_t*)data)[i/4]);
+	for(uint32_t i=0; i<size; i++){
+		terminal_writehexbyte(((uint8_t*)data)[i]);
 	}
 }
