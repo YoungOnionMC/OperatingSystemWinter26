@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include "multiboot.h"
 
+#define FRAME_SIZE 4096u
+
 extern char kernel_end[];
 
 void pmm_init(struct multiboot_info* mbi);

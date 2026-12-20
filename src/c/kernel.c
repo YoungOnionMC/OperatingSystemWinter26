@@ -9,6 +9,7 @@
 #include "multiboot.h"
 #include "pmm.h"
 #include "paging.h"
+#include "mem.h"
 
 uint32_t get_eip(){
 	uint32_t eip;
@@ -24,38 +25,9 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 	ps2_setup();
 	pmm_init(mbi);
 	paging_init();
-
 	
 	terminal_writestring("Kernel end: ");
 	terminal_writedoubleword((int)kernel_end);
-	terminal_writestring("\n");
-
-	terminal_writestring("MBI->total_size: ");
-	terminal_writedoubleword(mbi->total_size);
-	terminal_writestring("\n");
-
-	terminal_writestring("MBI->reserved: ");
-	terminal_writedoubleword(mbi->reserved);
-	terminal_writestring("\n");
-	
-	terminal_writestring("Free Frames: ");
-	terminal_writedoubleword(pmm_free_count());
-	terminal_writestring("\n");
-
-	uint32_t a = pmm_alloc_frame();
-	uint32_t b = pmm_alloc_frame();
-	terminal_writestring("Frame A: ");
-	terminal_writedoubleword(a);
-	terminal_writestring("\n");
-	pmm_free_frame(a);
-
-	terminal_writestring("Frame B: ");
-	terminal_writedoubleword(b);
-	terminal_writestring("\n");
-
-	
-	terminal_writestring("Frame A: ");
-	terminal_writedoubleword(pmm_alloc_frame());
 	terminal_writestring("\n");
 
 	__asm__ volatile ("sti");

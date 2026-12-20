@@ -4,7 +4,7 @@
 
 extern char kernel_end[];
 
-#define FRAME_SIZE 4096u
+
 #define FRAME_COUNT (1u << 20)
 #define BITMAP_WORDS (FRAME_COUNT / 32)
 

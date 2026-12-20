@@ -2,9 +2,6 @@
 #include "pmm.h"
 #include "paging.h"
 
-#define PAGE_PRESENT 0x1u
-#define PAGE_WRITABLE 0x2u
-
 static uint32_t* alloc_table(void){
     uint32_t* table = (uint32_t*)pmm_alloc_frame();
     if (!table) return 0;
