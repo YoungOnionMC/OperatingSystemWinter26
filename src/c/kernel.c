@@ -6,8 +6,8 @@
 #include "terminalio.h"
 #include "ps2.h"
 #include "kernel.h"
-
-extern void* isr_stub_table[];
+#include "multiboot.h"
+#include "pmm.h"
 
 uint32_t get_eip(){
 	uint32_t eip;
@@ -15,54 +15,54 @@ uint32_t get_eip(){
 	return eip;
 }
 
-struct multiboot_tag {
-    uint32_t type;
-    uint32_t size;
-};
 
-struct multiboot_info {
-    uint32_t total_size;
-    uint32_t reserved;
-    struct multiboot_tag tags[0];
-};
 
 void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
     terminal_initialize();
 	PIC_remap(0x20, 0x28);
 	ps2_setup();
-	__asm__ volatile ("sti");
+	pmm_init(mbi);
+
+	terminal_writestring("Kernel end: ");
+	terminal_writedoubleword((int)kernel_end);
+	terminal_writestring("\n");
 
 	terminal_writestring("MBI->total_size: ");
 	terminal_writedoubleword(mbi->total_size);
 	terminal_writestring("\n");
+
 	terminal_writestring("MBI->reserved: ");
 	terminal_writedoubleword(mbi->reserved);
 	terminal_writestring("\n");
+	
+	terminal_writestring("Free Frames: ");
+	terminal_writedoubleword(pmm_free_count());
+	terminal_writestring("\n");
 
-	 __asm__ volatile (
-      "pushfd\n\t"
-      "push cs\n\t"
-      "push offset 1f\n\t"    // eip
-      "push 0x2\n\t"          // error code, pushed last like the CPU does
-      "jmp %0\n"
-      "1:"
-      : : "r"(isr_stub_table[14]) : "memory");
+	uint32_t a = pmm_alloc_frame();
+	uint32_t b = pmm_alloc_frame();
+	terminal_writestring("Frame A: ");
+	terminal_writedoubleword(a);
+	terminal_writestring("\n");
+	pmm_free_frame(a);
 
+	terminal_writestring("Frame B: ");
+	terminal_writedoubleword(b);
+	terminal_writestring("\n");
+
+	
+	terminal_writestring("Frame A: ");
+	terminal_writedoubleword(pmm_alloc_frame());
+	terminal_writestring("\n");
+
+	__asm__ volatile ("sti");
+
+	
 	terminal_writestring("EIP: ");
 	terminal_writedoubleword(get_eip());
 	terminal_writestring("\n");
 
     terminal_writestring("Hello, Onion >:) !\nSecond line stuff\n");
-
-	terminal_writestring("EIP: ");
-	terminal_writedoubleword(get_eip());
-	terminal_writestring("\n");
-	terminal_writestring("SS: ");
-	terminal_writedoubleword(READ_REG(ds));
-	terminal_writestring("\n");
-	terminal_writestring("CS: ");
-	terminal_writedoubleword(READ_REG(cs));
-	terminal_writestring("\n");
 
 	for(;;) {
 		__asm__ volatile ("hlt");
