@@ -10,6 +10,7 @@
 #include "pmm.h"
 #include "paging.h"
 #include "mem.h"
+#include "printf.h"
 
 uint32_t get_eip(){
 	uint32_t eip;
@@ -64,6 +65,7 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 	terminal_writestring("\n");
 
     terminal_writestring("Hello, Onion >:) !\nSecond line stuff\n");
+	printf("\n\nThe character test: %c\n", 'A');
 
 	for(;;) {
 		__asm__ volatile ("hlt");
