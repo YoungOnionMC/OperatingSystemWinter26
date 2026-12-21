@@ -28,6 +28,8 @@ struct mem_header* iterate_list(uint32_t size);
 struct mem_header* create_new_struct(uint32_t size);
 
 void* malloc(uint32_t size){
+    // make it possible to free smaller size blocks
+    if(size < sizeof(struct mem_header)) size = sizeof(struct mem_header);
     // TODO: allow malloc for size>PAGE_SIZE-32
 
     // iterate through all our structs until we find one with enough size

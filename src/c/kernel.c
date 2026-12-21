@@ -27,31 +27,12 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
 	pmm_init(mbi);
 	paging_init();
 
-
-	char* my_string = malloc(7);
-    char* my_string2 = malloc(7);
-    my_string[0] = 0xAA;
-    my_string[1] = 0xBB;
-    my_string[2] = 0xCC;
-    my_string[3] = 0xDD;
-    my_string[4] = 0xEE;
-    my_string[5] = 0xFF;
-	my_string[6] = 0;
-    my_string2[0] = 0xFF;
-    my_string2[1] = 0xEE;
-    my_string2[2] = 0xDD;
-    my_string2[3] = 0xCC;
-    my_string2[4] = 0xBB;
-    my_string2[5] = 0xAA;
-    my_string2[6] = 0;
-    terminal_writestring(my_string);
-    terminal_writestring("\naddr of mystring: ");
-    terminal_writehexdoubleword((int)my_string);
-    terminal_writestring("\naddr of mystring2: ");
-    terminal_writehexdoubleword((int)my_string2);
-    terminal_writestring("\n");
-	terminal_dumphex(my_string, 0x60);
-	terminal_writestring("\n");
+	printf("%%s: %s\n", "test");
+	printf("%%c: %c\n", 'L');
+	printf("%%d: %d\n", 12345678);
+	printf("%%x: 0x%x\n", 0x12345678);
+	printf("%%p: %p\n", malloc(1));
+	printf("%%p: %p\n", malloc(1));
 
 	terminal_writestring("Kernel end: ");
 	terminal_writehexdoubleword((int)kernel_end);

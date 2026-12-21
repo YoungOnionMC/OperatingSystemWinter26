@@ -122,13 +122,13 @@ void terminal_writestring(const char* data) {
 
 void terminal_writehexbyte(const uint8_t byte){
 	char chars[3];
-	stdconv_bytetostring(byte, chars);
+	ltoa(byte, chars, 16);
 	terminal_writestring(chars);
 }
 
 void terminal_writehexdoubleword(const uint32_t doubleword){
 	char chars[9];
-	stdconv_doublewordtostring(doubleword, chars);
+	ltoa(doubleword, chars, 16);
 	terminal_writestring(chars);
 }
 

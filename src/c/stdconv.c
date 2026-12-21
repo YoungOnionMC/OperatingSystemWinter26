@@ -4,24 +4,48 @@
 #include "stdconv.h"
 
 
-static void stdconv_datatostring(const uint64_t quad, char* chars, uint8_t nibbes){
-    uint32_t current;
-    uint32_t double_left = quad;
-    for(int8_t i=nibbes-1; i>=0; i--){
-        current = double_left & 0xF;
-        double_left = double_left >> 4;
-        if(current <= 9){
-            chars[i] = '0' + current;
-        } else {
-            chars[i] = 'A' + (current - 10);
-        }
+
+void reverse(char str[], int64_t length)
+{
+    int64_t start = 0;
+    int64_t end = length - 1;
+    while (start < end) {
+        char temp = str[start];
+        str[start] = str[end];
+        str[end] = temp;
+        end--;
+        start++;
     }
-    chars[nibbes] = '\0';
-}
-void stdconv_doublewordtostring(const uint32_t doubleword, char* chars){
-    stdconv_datatostring(doubleword, chars, 8);
 }
 
-void stdconv_bytetostring(const uint8_t byte, char* chars){
-    stdconv_datatostring(byte, chars, 2);
+char* ltoa(int64_t num, char* str, int64_t base)
+{
+    int64_t i = 0;
+    bool isNegative = false;
+
+    if (num == 0) {
+        str[i++] = '0';
+        str[i] = '\0';
+        return str;
+    }
+
+    if (num < 0 && base == 10) {
+        isNegative = true;
+        num = -num;
+    }
+
+    while (num != 0) {
+        int64_t rem = num % base;
+        str[i++] = (rem > 9) ? (rem - 10) + 'A' : rem + '0';
+        num = num / base;
+    }
+
+    if (isNegative)
+        str[i++] = '-';
+
+    str[i] = '\0';
+
+    reverse(str, i);
+
+    return str;
 }
