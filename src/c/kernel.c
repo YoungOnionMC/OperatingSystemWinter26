@@ -52,6 +52,7 @@ void kernel_main(uint32_t magic, struct multiboot_info* mbi) {
     terminal_dumphex(my_string-0x8, 0x60);
     terminal_writestring("\n");
 	free(my_string);
+	free(my_string2);
     terminal_dumphex(my_string-0x8, 0x60);
     terminal_writestring("\n");
 

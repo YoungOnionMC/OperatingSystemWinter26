@@ -115,6 +115,31 @@ struct free_header* create_new_struct(uint32_t size){
     return new_struct_loc;
 }
 
+static void merge(struct free_header* prev, struct free_header* curr, struct free_header* next){
+    // Potentially merge next into curr
+    if (next != NULL){
+        if ((char*)curr + curr->size == (char*)next){
+            curr->size += next->size;
+            curr->next = next->next;
+            if(next != NULL)
+                next->previous = prev;
+            else
+                last_free = curr;
+        }
+    }
+    // Potentially merge curr into prev
+    if (prev != NULL){
+        if ((char*)prev + prev->size == (char*)curr){
+            prev->size += curr->size;
+            prev->next = curr->next;
+            if(prev->next != NULL)
+                prev->next->previous = prev;
+            else
+                last_free = prev;
+        }
+    }
+}
+
 void free(void* addr) {
     struct used_header* used_struct = addr - sizeof(struct used_header);
     uint32_t size_to_free = used_struct->size;
@@ -142,5 +167,5 @@ void free(void* addr) {
         next->previous = free_struct; 
     else 
         last_free = free_struct;
-    // TODO: Add merging
+    merge(prev, free_struct, next);
 }
