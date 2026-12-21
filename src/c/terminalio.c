@@ -121,9 +121,9 @@ void terminal_writestring(const char* data) {
 }
 
 void terminal_writehexbyte(const uint8_t byte){
-	char chars[3];
-	ltoa(byte, chars, 16);
-	terminal_writestring(chars);
+	const char* digits = "0123456789ABCDEF";
+	terminal_putchar(digits[byte >> 4]);
+	terminal_putchar(digits[byte & 0xF]);
 }
 
 void terminal_writehexdoubleword(const uint32_t doubleword){
@@ -135,5 +135,6 @@ void terminal_writehexdoubleword(const uint32_t doubleword){
 void terminal_dumphex(void* data, uint32_t size){
 	for(uint32_t i=0; i<size; i++){
 		terminal_writehexbyte(((uint8_t*)data)[i]);
+		terminal_putchar(' ');
 	}
 }
